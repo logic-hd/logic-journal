@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логика — журнал</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#2a2733; --panel:#32303d; --panel2:#3a3745; --line:#4a4656;
+  --text:#d8d3da; --dim:#9f95a1; --accent:#85C7F2; --accent-soft:#5c93b8;
+  --gr:#9d2b2b; --sl:#2f6b4a; --ra:#2f5280; --hu:#8a6a1f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a3550 0%,#2a2733 60%);
+  color:var(--text);font-family:Jost,system-ui,sans-serif;font-weight:300;padding:40px 28px 70px}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font-family:Comfortaa,sans-serif;font-weight:300;font-size:48px;margin:0;letter-spacing:.06em;
+  color:#cfe9fb;text-shadow:0 0 22px rgba(133,199,242,.35)}
+.sub{letter-spacing:.34em;text-transform:uppercase;font-size:11px;color:var(--dim);margin-top:8px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:26px}
+.note{font-size:13px;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.scroll{overflow:auto;max-height:76vh}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+thead th{background:var(--panel2);position:sticky;top:0;z-index:3;font-weight:400}
+thead tr.sec th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-soft);
+  padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+thead tr.num th{top:37px;z-index:3;padding:9px 6px;color:var(--dim);font-size:12px;text-align:center;white-space:nowrap}
+thead tr.num th span{display:block;font-size:9px;color:#6f6a79;max-width:86px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;margin:3px auto 0}
+th.nm,td.nm{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;
+  padding:9px 14px;min-width:230px;border-right:1px solid var(--line)}
+thead th.nm{z-index:5;background:var(--panel2)}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+tbody tr:nth-child(even) td.nm{background:#353341}
+tbody tr:hover td{background:rgba(133,199,242,.07)}
+tbody tr:hover td.nm{background:#3b3949}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#e8e3ea;flex:none}
+.av.Gr{background:var(--gr)}.av.Sl{background:var(--sl)}.av.Ra{background:var(--ra)}.av.Hu{background:var(--hu)}
+.nmv{line-height:1.15}
+.fac{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+td.g{text-align:center;padding:8px 6px;min-width:64px;white-space:nowrap}
+.gv{font-size:15px;color:#e4dfe6}
+.gv.low{color:#c58a8a}
+.ex{color:var(--accent);font-size:12px;margin-left:5px}
+.st{color:#e8c86a;font-size:11px;margin-left:2px}
+.dash{color:#55505f}
+td.tot{text-align:center;min-width:86px;background:rgba(133,199,242,.05);font-size:15px;color:#cfe9fb}
+thead th.tot{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-soft)}
+.legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--dim)}
+.legend b{font-weight:400;color:var(--text)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:9px;
+  padding:9px 16px;font-family:inherit;font-size:13px;cursor:not-allowed}
+</style></head><body><div class="wrap">
+<div class="head">
+  <div><h1>Логика</h1><div class="sub">журнал по предмету</div></div>
+  <button class="btn">Вход для преподавателя</button>
+</div>
+<div class="card"><div class="scroll"><table id="t"></table></div></div>
+<div class="legend">
+  <div><b>6–12</b> — балл за домашнюю работу</div>
+  <div><b style="color:#85C7F2">+N</b> — дополнительные баллы</div>
+  <div><b style="color:#e8c86a">★</b> — отмечена преподавателем</div>
+  <div><b>—</b> — работа не сдана</div>
+</div>
+</div>
+<script>
+const RAW = `Ариадна Фрост~Gr~11|10|11,3|12|11
+Савитар Ферро~Gr~12|11
+Эмилия Дефо~Gr~12,3|11|8|12
+Абсент Нахтвайн~Gr~10
+Кассия Дэверо~Gr~11
+Dina Lee~Gr~12
+Bella Leone~Gr~12
+Ананель Коваль~Sl~12,5*
+Эмарита Блэквуд~Sl~10|10|8
+Идрис Альба~Sl~11|12|12,5*|12|12|12,5*|12,5*|12|12
+Кетрин Вей~Sl~12|8
+Айлин Берг~Ra~9
+Хелена Кейн~Ra~9|12|8|11|11|9|11|11|11|9|11
+Ася Миган~Ra~12
+Беата ЛаВей~Ra~12,5*
+Как Субхаш~Ra~12
+Амилия Лиссаранд~Ra~11|5
+Лина Скотт~Ra~11|11
+Аллерия Винд~Ra~10
+Мэритейл Блэквуд~Ra~9
+Эсмеральда Гюго~Ra~8|10
+Теа Старлайт~Ra~10
+Грэйс Грейлэнд~Hu~12,5*|12,5*
+Naniel Esper~Hu~10
+Кэрол Айлинг~Hu~10|12|9
+Изабелла Моррей~Hu~10|12
+Ретея Хьюз~Hu~11
+Хантер Лумраксель~Hu~11
+Маккензи Зиглер~Hu~9|0
+Элейн Тодд~Hu~11
+Келли Пейтон~Hu~12|10|9|12`;
+const SEC = [["Введение",2],["Понятие",3],["Суждение",4],["Сложное суждение",4],["Логический квадрат и законы",2],["Модальность",2],["Умозаключение",3],["Силлогизм",5],["Дедукция и индукция",3],["Научное познание",3],["Теория аргументации",4],["Итоги курса",1]], LECT = ["Основные понятия","Семантика","Понятие. Часть 1","Понятие. Часть 2","Понятие. Часть 3","Суждение. Часть 1","Суждение. Часть 2","Вопрос и суждение. Часть 1","Вопрос и суждение. Часть 2","Сложное суждение. Часть 1","Сложное суждение. Часть 2","Операции над сложными суждениями","Отрицание сложных суждений","Логический квадрат","Логические законы","Модальные суждения","Алетические модальности","Общая характеристика умозаключений","Непосредственные умозаключения. Часть 1","Непосредственные умозаключения. Часть 2","ПКС. Часть 1","ПКС. Часть 2","Энтимема","Полисиллогизм","Сорит и эпихейрема","Дедукция. Часть 1","Дедукция. Часть 2","Индукция и аналогия","Формы научного познания","Гипотеза","Теория","Логические основы теории аргументации","Правила доказательства и опровержения","Стратегия аргументации","Тактика аргументации","Итоговая работа"];
+const FAC = {Gr:'Gryffindor', Sl:'Slytherin', Ra:'Ravenclaw', Hu:'Hufflepuff'};
+const rows = RAW.split('\n').map(line => {
+  const [n, f, g] = line.split('~');
+  const cells = (g ? g.split('|') : []).map(c => {
+    c = c.trim(); if (!c) return null;
+    const p = c.split(',');
+    const e = (p[1] || '').trim();
+    return {g: p[0].trim(), e: e.replace('*','').trim(), s: e.includes('*')};
+  });
+  while (cells.length < LECT.length) cells.push(null);
+  return {n, f, c: cells};
+});
+let h = '<thead><tr class="sec"><th class="nm" rowspan="2">Имя студента</th>';
+for (const [name, n] of SEC) h += `<th colspan="${n}">${name}</th>`;
+h += '<th class="tot" rowspan="2">Итого</th></tr><tr class="num">';
+LECT.forEach((t, i) => { h += `<th title="${t}">${String(i+1).padStart(2,'0')}<span>${t}</span></th>`; });
+h += '</tr></thead><tbody>';
+for (const r of rows) {
+  let sum = 0, cells = '';
+  for (const c of r.c) {
+    if (!c) { cells += '<td class="g"><span class="dash">—</span></td>'; continue; }
+    const g = parseInt(c.g, 10); if (!isNaN(g)) sum += g;
+    const e = c.e ? parseInt(c.e, 10) : 0; if (e) sum += e;
+    cells += `<td class="g"><span class="gv${g < 6 ? ' low' : ''}">${c.g}</span>` +
+      (c.e ? `<span class="ex">+${c.e}</span>` : '') + (c.s ? '<span class="st">★</span>' : '') + '</td>';
+  }
+  h += `<tr><td class="nm"><div class="who"><div class="av ${r.f}">${r.n[0]}</div>` +
+    `<div class="nmv">${r.n}<div class="fac">${FAC[r.f]}</div></div></div></td>` +
+    cells + `<td class="tot">${sum || '<span class="dash">—</span>'}</td></tr>`;
+}
+document.getElementById('t').innerHTML = h + '</tbody>';
+</script></body></html>
