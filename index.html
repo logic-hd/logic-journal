@@ -203,6 +203,7 @@ function drawTabs(){
 }
 function drawTools(){
   const w=$('tools'); w.innerHTML='';
+  if(!canEdit()){ if(EDIT){EDIT=false;document.body.classList.remove('edit');} $('tokwrap').innerHTML=''; return; }
   const mk=(txt,cls,fn,dis)=>{const b=document.createElement('button');b.className='btn '+(cls||'');
     b.textContent=txt;b.onclick=fn;b.disabled=!!dis;w.appendChild(b);return b;};
   const pen=mk('✎ Правка', EDIT?'on':'', ()=>{
@@ -217,7 +218,12 @@ function drawTools(){
     mk('Отменить','',()=>{ if(!dirty)return; D=JSON.parse(savedJSON); dirty=0; closePop(); render(); },!dirty);
   }
 }
-const canEdit=()=>location.hash==='#edit'||!!token();
+const canEdit=()=>location.hash==='#edit'||!!token()||sessionStorage.getItem('pen')==='1';
+addEventListener('keydown',e=>{
+  if(e.code==='KeyE'&&e.shiftKey&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault(); sessionStorage.setItem('pen','1'); drawTools(); toast('Режим правки доступен');
+  }
+});
 
 /* ---------- правка клеток ---------- */
 function openCell(td){
