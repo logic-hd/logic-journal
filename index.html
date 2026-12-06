@@ -16,7 +16,7 @@ h1{font-family:Comfortaa,sans-serif;font-weight:300;font-size:48px;margin:0;lett
 color:#cfe9fb;text-shadow:0 0 22px rgba(133,199,242,.35)}
 .sub{letter-spacing:.34em;text-transform:uppercase;font-size:11px;color:var(--dim);margin-top:8px}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:22px}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:9px;
 padding:8px 18px;font-family:inherit;font-size:13px;cursor:pointer;transition:.15s}
 .tab:hover{color:var(--text);border-color:#5d5870}
@@ -63,15 +63,56 @@ td.tot{text-align:center;min-width:86px;background:rgba(133,199,242,.05);font-si
 thead th.tot{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 .legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--dim)}
 .legend b{font-weight:400;color:var(--text)}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:9px;
-padding:9px 16px;font-family:inherit;font-size:13px;cursor:not-allowed}
 .empty{padding:38px;text-align:center;color:var(--dim);font-size:14px}
+/* --- инструменты --- */
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:9px;
+padding:8px 15px;font-family:inherit;font-size:13px;cursor:pointer;transition:.15s}
+.btn:hover{color:var(--text);border-color:#5d5870}
+.btn.pri{border-color:var(--soft);color:#cfe9fb}
+.btn.pri:hover{background:rgba(133,199,242,.12)}
+.btn.on{background:rgba(133,199,242,.14);border-color:var(--soft);color:#cfe9fb}
+.btn:disabled{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sep{flex:1}
+.tokbox{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);
+border-radius:12px;max-width:620px;font-size:12.5px;color:var(--dim);line-height:1.5}
+.tokbox input{width:100%;margin:10px 0 9px;padding:9px 11px;border-radius:8px;border:1px solid var(--line);
+background:#2b2935;color:var(--text);font-family:inherit;font-size:13px}
+.tokbox a{color:var(--soft)}
+.tokrow{display:flex;gap:8px}
+/* --- правка --- */
+body.edit td.g{cursor:cell}
+body.edit td.g:hover{outline:1px solid rgba(133,199,242,.4);outline-offset:-1px}
+body.edit td.nm{cursor:pointer}
+td.g input,.pop input{font-family:inherit;font-size:14px;text-align:center;width:72px;padding:4px 2px;
+border-radius:6px;border:1px solid var(--soft);background:#2b2935;color:var(--text);outline:none}
+td.g input.bad{border-color:#c06a6a}
+td.g.ch{background:rgba(133,199,242,.09)!important}
+.pop{position:fixed;z-index:60;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);width:270px;display:none}
+.pop.on{display:block}
+.pop label{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
+.pop input,.pop select{width:100%;text-align:left;font-size:13px;padding:7px 9px;margin-bottom:11px;
+border-radius:8px;border:1px solid var(--line);background:#2b2935;color:var(--text);font-family:inherit}
+.pop .prow{display:flex;gap:8px;margin-top:3px}
+.pop .btn{flex:1;text-align:center}
+.btn.dan{border-color:#6e4040;color:#c58a8a}
+.btn.dan:hover{background:rgba(190,100,100,.14);color:#e0a5a5}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);opacity:0;
+background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 20px;font-size:13px;
+box-shadow:0 14px 40px rgba(0,0,0,.45);transition:.22s;pointer-events:none;z-index:80;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.err{border-color:#6e4040;color:#e0a5a5}
+.hint{font-size:12px;color:var(--dim);margin:0 0 12px}
+@media(max-width:700px){body{padding:24px 12px 60px}h1{font-size:36px}.head{flex-direction:column}}
 </style></head><body><div class="wrap">
 <div class="head">
   <div><h1>Логика</h1><div class="sub">журнал по предмету</div></div>
+  <div class="tools" id="tools"></div>
 </div>
+<div id="tokwrap"></div>
 <div class="tabs" id="tabs"></div>
-<div class="card"><div class="scroll"><table id="t"></table></div></div>
+<div class="card"><div class="scroll" id="sc"><table id="t"></table></div></div>
 <div class="legend">
   <div><b>6–12</b> — балл за домашнюю работу</div>
   <div><b style="color:#85C7F2">+N</b> — дополнительные баллы</div>
@@ -80,113 +121,238 @@ padding:9px 16px;font-family:inherit;font-size:13px;cursor:not-allowed}
   <div>Номер лекции в шапке — ссылка на саму лекцию</div>
 </div>
 </div>
+<div class="pop" id="pop">
+  <label>Имя</label><input id="pname" autocomplete="off">
+  <label>Факультет</label><select id="pfac"></select>
+  <label>Вкладка</label><select id="pgrp"></select>
+  <div class="prow"><button class="btn dan" id="pdel">Удалить</button><button class="btn pri" id="pok">Готово</button></div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
-const GROUPS = [
- ["Студенты", `Ариадна Фрост~Gr~11|10|11,3|12|11
-Савитар Ферро~Gr~12|11
-Эмилия Дефо~Gr~12,3|11|8|12
-Абсент Нахтвайн~Gr~10
-Кассия Дэверо~Gr~11
-Dina Lee~Gr~12
-Bella Leone~Gr~12
-Ананель Коваль~Sl~12,5*
-Эмарита Блэквуд~Sl~10|10|8
-Идрис Альба~Sl~11|12|12,5*|12|12|12,5*|12,5*|12|12
-Кетрин Вей~Sl~12|8
-Айлин Берг~Ra~9
-Хелена Кейн~Ra~9|12|8|11|11|9|11|11|11|9|11
-Ася Миган~Ra~12
-Беата ЛаВей~Ra~12,5*
-Как Субхаш~Ra~12
-Амилия Лиссаранд~Ra~11|5
-Лина Скотт~Ra~11|11
-Аллерия Винд~Ra~10
-Мэритейл Блэквуд~Ra~9
-Эсмеральда Гюго~Ra~8|10
-Теа Старлайт~Ra~10
-Грэйс Грейлэнд~Hu~12,5*|12,5*
-Naniel Esper~Hu~10
-Кэрол Айлинг~Hu~10|12|9
-Изабелла Моррей~Hu~10|12
-Ретея Хьюз~Hu~11
-Хантер Лумраксель~Hu~11
-Маккензи Зиглер~Hu~9|0
-Элейн Тодд~Hu~11
-Келли Пейтон~Hu~12|10|9|12
-Kori Masters (Сезенс)~Ac~12,5*|12,5*`],
- ["Отчислены", `Эзуон Лас-Итильский~Gr~12
-Мэйв Моррисон~Gr~9
-Remy Lict-Fist~Ra~10
-Оливия Флоренс~Ra~12,3
-Альбертина Санчез~Ra~12,2|10
-Шивонн О’Брайен~Ra~12,5*
-Схасса Оши~Hu~12|6|12,3|11,2
-Тревис Андервуд~Gr~12
-Саша Северина~Sl~12|12
-Darcy Fist~Ra~10|6
-Алекс Линч~Ra~8
-Финн Макалистер~Ra~0
-Туральф Эустад~Hu~12|9`],
- ["Выпускники", `Belinda Flamazing~Sl~11|7|11
-Gugo Helwell~Sl~12,2
-Grace Diamond-de-Kur~Ra~10|12,5*|12,3|12|12|12,5*|12|11|12,2|12|10
-Мизуки Хироми~Ra~12,2|12|11
-Амброуз Сильвер-Монблейз~Ra~12,5*|12|12,2|12|12|12|10|12|12,2|12|11
-Яхья Фатхи~Sl~12,5*|12,5*
-Шелия МакБрайд~Ra~12|12
-Алиса Индиго~Hu~12|10|12,2|11,2|12,3|12,5*|12,3|12,3|12,3|12|12,5*|10|12|12,5*|12,3|12|12|12,5*|12|12|12|11|12|12|12
-William Jefferson~Hu~8`]
-];
-const SEC = [["Введение",2],["Понятие",3],["Суждение",4],["Сложное суждение",4],["Логический квадрат и законы",2],["Модальность",2],["Умозаключение",3],["Силлогизм",5],["Дедукция и индукция",3],["Научное познание",3],["Теория аргументации",4],["Итоги курса",1]], LECT = ["Основные понятия","Семантика","Понятие. Часть 1","Понятие. Часть 2","Понятие. Часть 3","Суждение. Часть 1","Суждение. Часть 2","Вопрос и суждение. Часть 1","Вопрос и суждение. Часть 2","Сложное суждение. Часть 1","Сложное суждение. Часть 2","Операции над сложными суждениями","Отрицание сложных суждений","Логический квадрат","Логические законы","Модальные суждения","Алетические модальности","Общая характеристика умозаключений","Непосредственные умозаключения. Часть 1","Непосредственные умозаключения. Часть 2","ПКС. Часть 1","ПКС. Часть 2","Энтимема","Полисиллогизм","Сорит и эпихейрема","Дедукция. Часть 1","Дедукция. Часть 2","Индукция и аналогия","Формы научного познания","Гипотеза","Теория","Логические основы теории аргументации","Правила доказательства и опровержения","Стратегия аргументации","Тактика аргументации","Итоговая работа"], IDS = [50,210,211,212,213,214,215,216,217,218,219,538,539,540,541,542,543,544,545,546,547,548,549,550,551,555,562,556,552,553,554,557,558,559,560,1150];
-const BASE = 'https://dhog.org/cabinets/logic/lessons/';
-const FAC = {Gr:'Gryffindor', Sl:'Slytherin', Ra:'Ravenclaw', Hu:'Hufflepuff', Ac:'Академиум'};
-const parse = raw => raw.trim().split('\n').filter(Boolean).map(line => {
-  const [n, f, g] = line.split('~');
-  const cells = (g ? g.split('|') : []).map(c => {
-    c = c.trim(); if (!c) return null;
-    const p = c.split(','), e = (p[1] || '').trim();
-    return {g: p[0].trim(), e: e.replace('*','').trim(), s: e.includes('*')};
-  });
-  while (cells.length < LECT.length) cells.push(null);
-  return {n, f, c: cells};
-});
-const DATA = GROUPS.map(([name, raw]) => [name, parse(raw)]);
-let head = '<thead><tr class="sec"><th class="nm" rowspan="2">Имя студента</th>';
-for (const [name, n] of SEC) head += `<th colspan="${n}">${name}</th>`;
-head += '<th class="tot" rowspan="2">Итого</th></tr><tr class="num">';
-LECT.forEach((t, i) => {
-  head += `<th><a href="${BASE}${IDS[i]}" target="_blank" rel="noopener" title="${t}">` +
-          `${String(i+1).padStart(2,'0')}<span>${t}</span></a></th>`;
-});
-head += '</tr></thead>';
+const REPO='logic-hd/logic-journal', FILE='data.json', BRANCH='main';
+const SEC=[["Введение",2],["Понятие",3],["Суждение",4],["Сложное суждение",4],["Логический квадрат и законы",2],["Модальность",2],["Умозаключение",3],["Силлогизм",5],["Дедукция и индукция",3],["Научное познание",3],["Теория аргументации",4],["Итоги курса",1]];
+const LECT=["Основные понятия","Семантика","Понятие. Часть 1","Понятие. Часть 2","Понятие. Часть 3","Суждение. Часть 1","Суждение. Часть 2","Вопрос и суждение. Часть 1","Вопрос и суждение. Часть 2","Сложное суждение. Часть 1","Сложное суждение. Часть 2","Операции над сложными суждениями","Отрицание сложных суждений","Логический квадрат","Логические законы","Модальные суждения","Алетические модальности","Общая характеристика умозаключений","Непосредственные умозаключения. Часть 1","Непосредственные умозаключения. Часть 2","ПКС. Часть 1","ПКС. Часть 2","Энтимема","Полисиллогизм","Сорит и эпихейрема","Дедукция. Часть 1","Дедукция. Часть 2","Индукция и аналогия","Формы научного познания","Гипотеза","Теория","Логические основы теории аргументации","Правила доказательства и опровержения","Стратегия аргументации","Тактика аргументации","Итоговая работа"];
+const IDS=[50,210,211,212,213,214,215,216,217,218,219,538,539,540,541,542,543,544,545,546,547,548,549,550,551,555,562,556,552,553,554,557,558,559,560,1150];
+const BASE='https://dhog.org/cabinets/logic/lessons/';
+const FAC={Gr:'Gryffindor',Sl:'Slytherin',Ra:'Ravenclaw',Hu:'Hufflepuff',Ac:'Академиум'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let D={groups:[]}, cur=0, EDIT=false, dirty=0, savedJSON='';
+
+/* ---------- данные ---------- */
+const cells=r=>{const a=(r[2]?r[2].split('|'):[]).map(c=>{c=c.trim();if(!c)return null;
+  const p=c.split(','), e=(p[1]||'').trim();
+  return {g:p[0].trim(), e:e.replace('*','').trim(), s:e.includes('*')};});
+  while(a.length<LECT.length)a.push(null); return a;};
+const short=c=>!c?'':c.g+(c.e?'+'+c.e:'')+(c.s?'*':'');
+function toRaw(v){ v=v.trim().replace(/[★✶]/g,'*').replace(/\s+/g,'').replace(',','+');
+  if(!v||v==='—'||v==='-')return '';
+  const m=v.match(/^(\d{1,2})(?:\+(\d{1,2}))?(\*?)$/); if(!m)return null;
+  if(+m[1]>12||(m[2]&&+m[2]>5))return null;
+  return m[1]+((m[2]||m[3])?','+(m[2]||'')+m[3]:''); }
+function setCell(ri,ci,raw){ const r=D.groups[cur].rows[ri];
+  const a=(r[2]?r[2].split('|'):[]); while(a.length<=ci)a.push('');
+  a[ci]=raw; while(a.length&&!a[a.length-1])a.pop(); r[2]=a.join('|'); }
+const serialize=d=>'{\n "groups": [\n'+d.groups.map(g=>'  {"name": '+JSON.stringify(g.name)+
+  ', "rows": [\n'+g.rows.map(r=>'   '+JSON.stringify(r)).join(',\n')+'\n  ]}').join(',\n')+'\n ]\n}\n';
+
+/* ---------- отрисовка ---------- */
+let head='<thead><tr class="sec"><th class="nm" rowspan="2">Имя студента</th>';
+for(const [n,c] of SEC) head+=`<th colspan="${c}">${n}</th>`;
+head+='<th class="tot" rowspan="2">Итого</th></tr><tr class="num">';
+LECT.forEach((t,i)=>{head+=`<th><a href="${BASE}${IDS[i]}" target="_blank" rel="noopener" title="${esc(t)}">`+
+  `${String(i+1).padStart(2,'0')}<span>${esc(t)}</span></a></th>`;});
+head+='</tr></thead>';
+
 function body(rows){
-  let h = '<tbody>';
-  for (const r of rows) {
-    let sum = 0, cells = '';
-    for (const c of r.c) {
-      if (!c) { cells += '<td class="g"><span class="dash">—</span></td>'; continue; }
-      const g = parseInt(c.g, 10); if (!isNaN(g)) sum += g;
-      const e = c.e ? parseInt(c.e, 10) : 0; if (e) sum += e;
-      cells += `<td class="g"><span class="gv${g < 6 ? ' low' : ''}">${c.g}</span>` +
-        (c.e ? `<span class="ex">+${c.e}</span>` : '') + (c.s ? '<span class="st">★</span>' : '') + '</td>';
-    }
-    h += `<tr><td class="nm"><div class="who"><div class="av ${r.f}">${r.n[0]}</div>` +
-      `<div class="nmv">${r.n}<div class="fac">${FAC[r.f] || ''}</div></div></div></td>` +
-      cells + `<td class="tot">${sum || '<span class="dash">—</span>'}</td></tr>`;
-  }
-  return h + '</tbody>';
+  let h='<tbody>';
+  rows.forEach((r,ri)=>{
+    let sum=0, td='';
+    cells(r).forEach((c,ci)=>{
+      if(!c){ td+=`<td class="g" data-r="${ri}" data-i="${ci}"><span class="dash">—</span></td>`; return; }
+      const g=parseInt(c.g,10); if(!isNaN(g))sum+=g;
+      const e=c.e?parseInt(c.e,10):0; if(e)sum+=e;
+      td+=`<td class="g" data-r="${ri}" data-i="${ci}"><span class="gv${g<6?' low':''}">${esc(c.g)}</span>`+
+        (c.e?`<span class="ex">+${esc(c.e)}</span>`:'')+(c.s?'<span class="st">★</span>':'')+'</td>';
+    });
+    h+=`<tr><td class="nm" data-r="${ri}"><div class="who"><div class="av ${r[1]}">${esc(r[0][0]||'?')}</div>`+
+      `<div class="nmv">${esc(r[0])}<div class="fac">${FAC[r[1]]||''}</div></div></div></td>`+
+      td+`<td class="tot">${sum||'<span class="dash">—</span>'}</td></tr>`;
+  });
+  return h+'</tbody>';
 }
-const tabs = document.getElementById('tabs'), table = document.getElementById('t');
-DATA.forEach(([name, rows], i) => {
-  const b = document.createElement('button');
-  b.className = 'tab' + (i === 0 ? ' on' : '');
-  b.innerHTML = name + '<b>' + rows.length + '</b>';
-  b.onclick = () => {
-    [...tabs.children].forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    table.innerHTML = head + body(rows);
+function render(keep){
+  const sc=$('sc'), x=sc.scrollLeft, y=sc.scrollTop;
+  $('t').innerHTML=head+body(D.groups[cur].rows);
+  if(keep!==false){sc.scrollLeft=x;sc.scrollTop=y;}
+  drawTabs(); drawTools();
+}
+function drawTabs(){
+  const w=$('tabs'); w.innerHTML='';
+  D.groups.forEach((g,i)=>{
+    const b=document.createElement('button');
+    b.className='tab'+(i===cur?' on':'');
+    b.innerHTML=esc(g.name)+'<b>'+g.rows.length+'</b>';
+    b.onclick=()=>{cur=i; closePop(); render(false);};
+    w.appendChild(b);
+  });
+  if(EDIT){ const a=document.createElement('button'); a.className='btn'; a.textContent='+ Студент';
+    a.onclick=addRow; w.appendChild(a); }
+}
+function drawTools(){
+  const w=$('tools'); w.innerHTML='';
+  if(!canEdit()) return;
+  const mk=(txt,cls,fn,dis)=>{const b=document.createElement('button');b.className='btn '+(cls||'');
+    b.textContent=txt;b.onclick=fn;b.disabled=!!dis;w.appendChild(b);return b;};
+  mk(EDIT?'✎ Правка':'✎ Правка', EDIT?'on':'', ()=>{
+    if(EDIT&&dirty){ toast('Сначала сохрани или отмени изменения',1); return; }
+    EDIT=!EDIT; document.body.classList.toggle('edit',EDIT); closePop(); render();
+    if(EDIT&&!token()) showTok();
+  });
+  if(EDIT){
+    mk('Ключ','',showTok);
+    mk(dirty?`Сохранить (${dirty})`:'Сохранено','pri',save,!dirty);
+    mk('Отменить','',()=>{ if(!dirty)return; D=JSON.parse(savedJSON); dirty=0; closePop(); render(); },!dirty);
+  }
+}
+const canEdit=()=>location.hash==='#edit'||!!token();
+
+/* ---------- правка клеток ---------- */
+function openCell(td){
+  if(td.querySelector('input'))return;
+  const ri=+td.dataset.r, ci=+td.dataset.i;
+  const val=short(cells(D.groups[cur].rows[ri])[ci]);
+  td.innerHTML=''; const inp=document.createElement('input');
+  inp.value=val; inp.spellcheck=false; td.appendChild(inp); inp.focus(); inp.select();
+  let done=false;
+  const finish=(move)=>{
+    if(done)return; const raw=toRaw(inp.value);
+    if(raw===null){ inp.classList.add('bad'); toast('Так нельзя: пиши 11, 11+3 или 11+5*',1); inp.focus(); return; }
+    done=true;
+    const old=(D.groups[cur].rows[ri][2]||'').split('|')[ci]||'';
+    if(raw!==old){ setCell(ri,ci,raw); dirty++; }
+    render();
+    if(move){ const n=document.querySelector(`td.g[data-r="${move[0]}"][data-i="${move[1]}"]`);
+      if(n){ n.scrollIntoView({block:'nearest',inline:'nearest'}); openCell(n); } }
   };
-  tabs.appendChild(b);
+  inp.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();finish([ri+1,ci]);}
+    else if(e.key==='Tab'){e.preventDefault();finish([ri,ci+(e.shiftKey?-1:1)]);}
+    else if(e.key==='Escape'){done=true;render();}
+  };
+  inp.onblur=()=>setTimeout(()=>{if(!done)finish();},80);
+}
+
+/* ---------- правка строки ---------- */
+let popRow=-1, delArm=false;
+function openRow(td){
+  popRow=+td.dataset.r; delArm=false;
+  const r=D.groups[cur].rows[popRow], p=$('pop');
+  $('pname').value=r[0];
+  $('pfac').innerHTML=Object.entries(FAC).map(([k,v])=>`<option value="${k}"${k===r[1]?' selected':''}>${v}</option>`).join('');
+  $('pgrp').innerHTML=D.groups.map((g,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(g.name)}</option>`).join('');
+  $('pdel').textContent='Удалить'; $('pdel').classList.remove('on');
+  const b=td.getBoundingClientRect();
+  p.classList.add('on');
+  p.style.top=Math.min(b.bottom+6, innerHeight-p.offsetHeight-12)+'px';
+  p.style.left=Math.max(12,Math.min(b.left, innerWidth-p.offsetWidth-12))+'px';
+  $('pname').focus(); $('pname').select();
+}
+function closePop(){ $('pop').classList.remove('on'); popRow=-1; }
+function applyRow(){
+  if(popRow<0)return; const r=D.groups[cur].rows[popRow];
+  const n=$('pname').value.trim()||r[0], f=$('pfac').value, g=+$('pgrp').value;
+  if(n!==r[0]||f!==r[1]){ r[0]=n; r[1]=f; dirty++; }
+  if(g!==cur){ D.groups[cur].rows.splice(popRow,1); D.groups[g].rows.push(r); dirty++; }
+  closePop(); render();
+}
+function addRow(){
+  D.groups[cur].rows.push(['Новый студент','Gr','']); dirty++; render();
+  const last=document.querySelector('tbody tr:last-child td.nm');
+  if(last){ last.scrollIntoView({block:'nearest'}); openRow(last); }
+}
+$('pok').onclick=applyRow;
+$('pdel').onclick=()=>{
+  if(!delArm){ delArm=true; $('pdel').textContent='Точно удалить?'; $('pdel').classList.add('on'); return; }
+  D.groups[cur].rows.splice(popRow,1); dirty++; closePop(); render();
+};
+$('pname').onkeydown=e=>{ if(e.key==='Enter')applyRow(); if(e.key==='Escape')closePop(); };
+document.addEventListener('mousedown',e=>{
+  if($('pop').classList.contains('on')&&!e.target.closest('#pop')&&!e.target.closest('td.nm')) closePop();
 });
-table.innerHTML = head + body(DATA[0][1]);
+$('t').addEventListener('click',e=>{
+  if(!EDIT)return;
+  const g=e.target.closest('td.g'); if(g){ closePop(); return openCell(g); }
+  const n=e.target.closest('td.nm'); if(n) return openRow(n);
+});
+
+/* ---------- ключ и сохранение ---------- */
+const token=()=>localStorage.getItem('ghtok')||'';
+function showTok(){
+  const w=$('tokwrap');
+  if(w.firstChild){ w.innerHTML=''; return; }
+  w.innerHTML=`<div class="tokbox">
+   Ключ доступа GitHub — он хранится только в этом браузере и нужен, чтобы страница могла сохранять оценки.
+   <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создать ключ</a>:
+   Repository access → Only select repositories → logic-journal, Permissions → Repository permissions → Contents → Read and write.
+   <input type="password" id="tokinp" placeholder="github_pat_…" autocomplete="off" value="${token()?'••••••••••••':''}">
+   <div class="tokrow"><button class="btn pri" id="tokok">Проверить и сохранить</button>
+   <button class="btn" id="tokdel">Забыть ключ</button></div></div>`;
+  $('tokok').onclick=async()=>{
+    const v=$('tokinp').value.trim();
+    if(!v||v.startsWith('•')){ toast('Вставь ключ в поле',1); return; }
+    localStorage.setItem('ghtok',v);
+    const ok=await getSha();
+    if(ok){ toast('Ключ работает'); w.innerHTML=''; drawTools(); }
+  };
+  $('tokdel').onclick=()=>{ localStorage.removeItem('ghtok'); w.innerHTML=''; toast('Ключ забыт'); drawTools(); };
+}
+const api=`https://api.github.com/repos/${REPO}/contents/${FILE}`;
+const hdrs=()=>({Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+async function getSha(){
+  try{
+    const r=await fetch(api+'?ref='+BRANCH,{headers:hdrs(),cache:'no-store'});
+    if(r.status===401){ toast('Ключ не подошёл',1); return null; }
+    if(r.status===403||r.status===404){ toast('У ключа нет доступа к репозиторию',1); return null; }
+    if(!r.ok){ toast('GitHub ответил '+r.status,1); return null; }
+    return (await r.json()).sha;
+  }catch(e){ toast('Нет связи с GitHub',1); return null; }
+}
+const b64=s=>{const u=new TextEncoder().encode(s);let o='';
+  for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(o);};
+let busy=false;
+async function save(){
+  if(busy||!dirty)return;
+  if(!token()){ showTok(); toast('Сначала вставь ключ',1); return; }
+  busy=true; toast('Сохраняю…');
+  const sha=await getSha(); if(!sha){ busy=false; return; }
+  const txt=serialize(D);
+  try{
+    const r=await fetch(api,{method:'PUT',headers:{...hdrs(),'Content-Type':'application/json'},
+      body:JSON.stringify({message:'журнал: правка оценок',content:b64(txt),sha,branch:BRANCH})});
+    if(r.ok){ savedJSON=JSON.stringify(D); dirty=0; drawTools();
+      toast('Сохранено. Страница обновится примерно через минуту'); }
+    else toast('Не сохранилось: GitHub ответил '+r.status,1);
+  }catch(e){ toast('Не сохранилось: нет связи',1); }
+  busy=false;
+}
+let tt;
+function toast(msg,err){ const t=$('toast'); t.textContent=msg; t.className='toast on'+(err?' err':'');
+  clearTimeout(tt); tt=setTimeout(()=>t.className='toast',err?4200:2800); }
+addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+addEventListener('hashchange',drawTools);
+
+/* ---------- старт ---------- */
+(async()=>{
+  try{
+    const r=await fetch(FILE+'?t='+Date.now(),{cache:'no-store'});
+    D=await r.json();
+  }catch(e){
+    $('t').innerHTML='<tbody><tr><td class="empty">Не удалось загрузить данные журнала</td></tr></tbody>';
+    return;
+  }
+  savedJSON=JSON.stringify(D);
+  render(false);
+})();
 </script></body></html>
