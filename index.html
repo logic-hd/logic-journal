@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#32303d;--panel2:#3a3745;--line:#4a4656;--text:#d8d3da;--dim:#9f95a1;
---accent:#85C7F2;--soft:#5c93b8;--gr:#9d2b2b;--sl:#2f6b4a;--ra:#2f5280;--hu:#8a6a1f}
+--accent:#85C7F2;--soft:#5c93b8;--gr:#9d2b2b;--sl:#2f6b4a;--ra:#2f5280;--hu:#8a6a1f;--ac:#5a4a78}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a3550 0%,#2a2733 60%);
 color:var(--text);font-family:Jost,system-ui,sans-serif;font-weight:300;padding:40px 28px 70px;min-height:100vh}
@@ -50,7 +50,7 @@ tbody tr:hover td{background:rgba(133,199,242,.07)}
 tbody tr:hover td.nm{background:#3b3949}
 .who{display:flex;align-items:center;gap:10px}
 .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#e8e3ea;flex:none}
-.av.Gr{background:var(--gr)}.av.Sl{background:var(--sl)}.av.Ra{background:var(--ra)}.av.Hu{background:var(--hu)}
+.av.Gr{background:var(--gr)}.av.Sl{background:var(--sl)}.av.Ra{background:var(--ra)}.av.Hu{background:var(--hu)}.av.Ac{background:var(--ac)}
 .nmv{line-height:1.15}
 .fac{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:2px}
 td.g{text-align:center;padding:8px 6px;min-width:64px;white-space:nowrap}
@@ -112,7 +112,8 @@ Naniel Esper~Hu~10
 Хантер Лумраксель~Hu~11
 Маккензи Зиглер~Hu~9|0
 Элейн Тодд~Hu~11
-Келли Пейтон~Hu~12|10|9|12`],
+Келли Пейтон~Hu~12|10|9|12
+Kori Masters (Сезенс)~Ac~12,5*|12,5*`],
  ["Отчислены", `Эзуон Лас-Итильский~Gr~12
 Мэйв Моррисон~Gr~9
 Remy Lict-Fist~Ra~10
@@ -127,7 +128,6 @@ Darcy Fist~Ra~10|6
 Финн Макалистер~Ra~0
 Туральф Эустад~Hu~12|9`],
  ["Выпускники", `Belinda Flamazing~Sl~11|7|11
-Kori Masters (Сезенс)~Sl~12,5*|12,5*
 Gugo Helwell~Sl~12,2
 Grace Diamond-de-Kur~Ra~10|12,5*|12,3|12|12|12,5*|12|11|12,2|12|10
 Мизуки Хироми~Ra~12,2|12|11
@@ -139,7 +139,7 @@ William Jefferson~Hu~8`]
 ];
 const SEC = [["Введение",2],["Понятие",3],["Суждение",4],["Сложное суждение",4],["Логический квадрат и законы",2],["Модальность",2],["Умозаключение",3],["Силлогизм",5],["Дедукция и индукция",3],["Научное познание",3],["Теория аргументации",4],["Итоги курса",1]], LECT = ["Основные понятия","Семантика","Понятие. Часть 1","Понятие. Часть 2","Понятие. Часть 3","Суждение. Часть 1","Суждение. Часть 2","Вопрос и суждение. Часть 1","Вопрос и суждение. Часть 2","Сложное суждение. Часть 1","Сложное суждение. Часть 2","Операции над сложными суждениями","Отрицание сложных суждений","Логический квадрат","Логические законы","Модальные суждения","Алетические модальности","Общая характеристика умозаключений","Непосредственные умозаключения. Часть 1","Непосредственные умозаключения. Часть 2","ПКС. Часть 1","ПКС. Часть 2","Энтимема","Полисиллогизм","Сорит и эпихейрема","Дедукция. Часть 1","Дедукция. Часть 2","Индукция и аналогия","Формы научного познания","Гипотеза","Теория","Логические основы теории аргументации","Правила доказательства и опровержения","Стратегия аргументации","Тактика аргументации","Итоговая работа"], IDS = [50,210,211,212,213,214,215,216,217,218,219,538,539,540,541,542,543,544,545,546,547,548,549,550,551,555,562,556,552,553,554,557,558,559,560,1150];
 const BASE = 'https://dhog.org/cabinets/logic/lessons/';
-const FAC = {Gr:'Gryffindor', Sl:'Slytherin', Ra:'Ravenclaw', Hu:'Hufflepuff'};
+const FAC = {Gr:'Gryffindor', Sl:'Slytherin', Ra:'Ravenclaw', Hu:'Hufflepuff', Ac:'Академиум'};
 const parse = raw => raw.trim().split('\n').filter(Boolean).map(line => {
   const [n, f, g] = line.split('~');
   const cells = (g ? g.split('|') : []).map(c => {
